@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ters Koşan Maskeli - Deniz Games</title>
+    <style>
+        body { margin: 0; background: #1e1e2e; color: white; font-family: sans-serif; overflow: hidden; touch-action: none; }
+        canvas { display: block; margin: 0 auto; background: #282a36; border-left: 4px solid #444; border-right: 4px solid #444; }
+        #ui { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; }
+        #score { font-size: 30px; font-weight: bold; color: #f1fa8c; }
+        #msg { margin-top: 10px; color: #ff79c6; }
+    </style>
+</head>
+<body>
+    <div id="ui">
+        <div id="score">SKOR: 0</div>
+        <div id="msg">SAĞ/SOL İÇİN DOKUN!</div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const scoreDisplay = document.getElementById('score');
+
+// Ekran boyutunu ayarla
+canvas.width = Math.min(window.innerWidth, 450);
+canvas.height = window.innerHeight;
+
+let laneWidth = canvas.width / 3;
+let playerLane = 1; 
+let score = 0;
+let obstacles = [];
+let gameRunning = true;
+let speed = 6;
+
+function drawPlayer() {
+    const x = (playerLane * laneWidth) + laneWidth / 2;
+    const y = canvas.height - 120;
+
+    // Gövde (Kırmızı - Ters)
+    ctx.fillStyle = '#ff5555';
+    ctx.fillRect(x - 20, y - 60, 40, 60);
+    
+    // Kafa (Kırmızı - Altta)
+    ctx.fillRect(x - 15, y, 30, 30);
+    
+    // Siyah Maske
+    ctx.fillStyle = '#282a36';
+    ctx.fillRect(x - 16, y + 5, 32, 10);
+    
+    // Gözler
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(x - 7, y + 10, 3, 0, Math.PI * 2);
+    ctx.arc(x + 7, y + 10, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Koşan Eller (Animasyon)
+    ctx.strokeStyle = '#ff5555';
+    ctx.lineWidth = 4;
+    let swing = Math.sin(Date.now() / 100) * 10;
+    ctx.beginPath(); ctx.moveTo(x-22, y-30); ctx.lineTo(x-35, y-30+swing); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+22, y-30); ctx.lineTo(x+35, y-30-swing); ctx.stroke();
+}
+
+function spawnObstacle() {
+    if (Math.random() < 0.02 + (score/10000)) {
+        obstacles.push({
+            lane: Math.floor(Math.random() * 3),
+            y: -50,
+            w: laneWidth * 0.7,
+            h: 30
+        });
+    }
+}
+
+function update() {
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ters Koşan Maskeli | Deniz Games</title>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; font-family: 'Arial', sans-serif; touch-action: none; }
+        canvas { display: block; margin: 0 auto; background: linear-gradient(#1e1e2e, #11111b); }
+        #ui { position: absolute; top: 15px; width: 100%; text-align: center; color: #f1fa8c; font-size: 24px; font-weight: bold; pointer-events: none; text-shadow: 2px 2px #000; }
+        #coins-ui { color: #50fa7b; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <div id="ui">
+        SKOR: <span id="score">0</span><br>
+        <span id="coins-ui">ALTIN: <span id="coins">0</span></span>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// Ekran boyutlandırma
+function resize() {
+    canvas.width = Math.min(window.innerWidth, 450);
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+let laneWidth = canvas.width / 3;
+let playerLane = 1;
+let score = 0;
+let coins = 0;
+let obstacles = [];
+let items = [];
+let gameRunning = true;
+let speed = 7;
+let playerY = 0;
+let jumpVelocity = 0;
+
+function drawPlayer() {
+    const x = (playerLane * laneWidth) + laneWidth / 2;
+    const baseLine = canvas.height - 150;
+    const y = baseLine - playerY;
+
+    ctx.save();
+    // Gölge
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.beginPath(); ctx.ellipse(x, baseLine + 10, 20, 5, 0, 0, Math.PI*2); ctx.fill();
+
+    // Gövde (Ters)
+    ctx.fillStyle = '#ff5555';
+    ctx.fillRect(x - 20, y - 60, 40, 60);
+    // Kafa (Altta)
+    ctx.fillRect(x - 15, y, 30, 30);
+    // Maske
+    ctx.fillStyle = '#282a36';
+    ctx.fillRect(x - 16, y + 5, 32, 10);
+    // Gözler
+    ctx.fillStyle = 'white';
+    ctx.fillRect(x - 8, y + 8, 3, 3); ctx.fillRect(x + 5, y + 8, 3, 3);
+    
+    // El Sallama (Animasyon)
+    ctx.strokeStyle = '#ff5555'; ctx.lineWidth = 5;
+    let swing = Math.sin(Date.now() / 80) * 15;
+    ctx.beginPath(); ctx.moveTo(x-22, y-30); ctx.lineTo(x-35, y-30+swing); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+22, y-30); ctx.lineTo(x+35, y-30-swing); ctx.stroke();
+    ctx.restore();
+}
+
+function spawnStuff() {
+    if (Math.random() < 0.03) {
+        let lane = Math.floor(Math.random() * 3);
+        if (Math.random() > 0.4) {
+            obstacles.push({lane, y: -50, type: 'obs'});
+        } else {
+            items.push({lane, y: -50, type: 'coin'});
+        }
+    }
+}
+
+function update() {
+    if (!gameRunning) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Yol Çizgileri
+    ctx.strokeStyle = '#44475a'; ctx.setLineDash([40, 40]);
+    ctx.lineDashOffset = -score * 3;
+    ctx.beginPath(); ctx.moveTo(laneWidth, 0); ctx.lineTo(laneWidth, canvas.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(laneWidth*2, 0); ctx.lineTo(laneWidth*2, canvas.height); ctx.stroke();
+
+    // Zıplama Fiziği
+    playerY += jumpVelocity;
+    if (playerY > 0) jumpVelocity -= 0.8;
+    else { playerY = 0; jumpVelocity = 0; }
+
+    // Objeleri güncelle
+    [...obstacles, ...items].forEach((obj, i) => {
+        obj.y += speed;
+        const x = (obj.lane * laneWidth) + laneWidth / 2;
+        
+        if (obj.type === 'obs') {
+            ctx.fillStyle = '#ffb86c'; // Engel Turuncu
+            ctx.fillRect(x - 35, obj.y, 70, 25);
+            // Çarpışma
+            if (obj.y > canvas.height - 190 && obj.y < canvas.height - 110 && obj.lane === playerLane && playerY < 40) {
+                gameRunning = false;
+                alert("YAKALANDIN! Skor: " + Math.floor(score));
+                location.reload();
+            }
+        } else {
+            ctx.fillStyle = '#f1fa8c'; // Altın Sarı
+            ctx.beginPath(); ctx.arc(x, obj.y, 12, 0, Math.PI*2); ctx.fill();
+            // Toplama
+            if (obj.y > canvas.height - 190 && obj.y < canvas.height - 110 && obj.lane === playerLane) {
+                coins++;
+                items.splice(items.indexOf(obj), 1);
+            }
+        }
+        if (obj.y > canvas.height) {
+            if(obj.type === 'obs') obstacles.splice(obstacles.indexOf(obj), 1);
+            else items.splice(items.indexOf(obj), 1);
+        }
+    });
+
+    drawPlayer();
+    spawnStuff();
+    score += 0.5;
+    speed += 0.001;
+    document.getElementById('score').innerText = Math.floor(score);
+    document.getElementById('coins').innerText = coins;
+    requestAnimationFrame(update);
+}
+
+// --- KAYDIRMA (SWIPE) KONTROLLERİ ---
+let startX = 0; let startY = 0;
+window.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+}, {passive: false});
+
+window.addEventListener('touchend', e => {
+    let diffX = e.changedTouches[0].clientX - startX;
+    let diffY = e.changedTouches[0].clientY - startY;
+
+    if (Math.abs(diffX) > Math.abs(diffY)) {
+        if (diffX > 40 && playerLane < 2) playerLane++;
+        else if (diffX < -40 && playerLane > 0) playerLane--;
+    } else {
+        if (diffY < -40 && playerY === 0) jumpVelocity = 15;
+    }
+}, {passive: false});
+
+// Kaydırmayı engelle (Sayfa oynamasın)
+window.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
+
+// Klavye (PC için)
+window.addEventListener('keydown', e => {
+    if (e.key === "ArrowLeft" && playerLane > 0) playerLane--;
+    if (e.key === "ArrowRight" && playerLane < 2) playerLane--;
+    if (e.key === " " && playerY === 0) jumpVelocity = 15;
+});
+
+update();
+</script>
+</body>
+</html>
