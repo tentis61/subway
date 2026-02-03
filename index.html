@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>KaRaa Subway</title>
+    <title>KaRaa | Subway</title>
     <style>
         body { margin: 0; background: #000; overflow: hidden; font-family: 'Arial', sans-serif; touch-action: none; }
         canvas { display: block; margin: 0 auto; background: linear-gradient(#1e1e2e, #11111b); }
@@ -46,23 +46,17 @@ function drawPlayer() {
     const y = baseLine - playerY;
 
     ctx.save();
-    // Gölge
     ctx.fillStyle = "rgba(0,0,0,0.3)";
     ctx.beginPath(); ctx.ellipse(x, baseLine + 10, 20, 5, 0, 0, Math.PI*2); ctx.fill();
 
-    // Gövde (Ters Koşan Kırmızı Kahraman)
     ctx.fillStyle = '#ff5555';
     ctx.fillRect(x - 20, y - 60, 40, 60);
-    // Kafa (Altta duruyor)
     ctx.fillRect(x - 15, y, 30, 30);
-    // Siyah Maske
     ctx.fillStyle = '#282a36';
     ctx.fillRect(x - 16, y + 5, 32, 10);
-    // Gözler
     ctx.fillStyle = 'white';
     ctx.fillRect(x - 8, y + 8, 4, 4); ctx.fillRect(x + 4, y + 8, 4, 4);
     
-    // El Sallama Animasyonu
     ctx.strokeStyle = '#ff5555'; ctx.lineWidth = 5;
     let swing = Math.sin(Date.now() / 80) * 15;
     ctx.beginPath(); ctx.moveTo(x-22, y-30); ctx.lineTo(x-35, y-30+swing); ctx.stroke();
@@ -85,18 +79,15 @@ function update() {
     if (!gameRunning) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     
-    // Yol Çizgileri
     ctx.strokeStyle = '#44475a'; ctx.setLineDash([40, 40]);
     ctx.lineDashOffset = -score * 3;
     ctx.beginPath(); ctx.moveTo(laneWidth, 0); ctx.lineTo(laneWidth, canvas.height); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(laneWidth*2, 0); ctx.lineTo(laneWidth*2, canvas.height); ctx.stroke();
 
-    // Zıplama Fiziği
     playerY += jumpVelocity;
     if (playerY > 0) jumpVelocity -= 0.8;
     else { playerY = 0; jumpVelocity = 0; }
 
-    // Objeleri Güncelle
     [...obstacles, ...items].forEach((obj, i) => {
         obj.y += speed;
         const x = (obj.lane * laneWidth) + laneWidth / 2;
@@ -132,7 +123,9 @@ function update() {
     requestAnimationFrame(update);
 }
 
-// --- KAYDIRMA (SWIPE) KONTROLLERİ ---
+// --- KONTROLLER (SWIPE + KLAVYE) ---
+
+// 1. Parmak Kaydırma (Swipe)
 let startX = 0; let startY = 0;
 window.addEventListener('touchstart', e => {
     startX = e.touches[0].clientX;
@@ -142,7 +135,6 @@ window.addEventListener('touchstart', e => {
 window.addEventListener('touchend', e => {
     let diffX = e.changedTouches[0].clientX - startX;
     let diffY = e.changedTouches[0].clientY - startY;
-
     if (Math.abs(diffX) > Math.abs(diffY)) {
         if (diffX > 40 && playerLane < 2) playerLane++;
         else if (diffX < -40 && playerLane > 0) playerLane--;
@@ -151,10 +143,16 @@ window.addEventListener('touchend', e => {
     }
 }, {passive: false});
 
+// 2. Klavye (Ok Tuşları)
+window.addEventListener('keydown', (e) => {
+    if (e.key === "ArrowLeft" && playerLane > 0) playerLane--;
+    if (e.key === "ArrowRight" && playerLane < 2) playerLane++;
+    if ((e.key === "ArrowUp" || e.key === " ") && playerY === 0) jumpVelocity = 15;
+});
+
 window.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
 
 update();
 </script>
 </body>
 </html>
-
